@@ -6,6 +6,7 @@ Now I'm trying to solve all previous years in different languages (In my own pac
 
 AoC           | Language     | Completed 
 ------------- | -------------|-----------
+2026          | C#           | No
 2025          | C#           | No
 2024          | C#           | Yes
 2023          | C#           | Yes
