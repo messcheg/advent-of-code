@@ -1,14 +1,16 @@
 ﻿using AocHelper;
 using System.Diagnostics;
+using System.Text;
 
-Run(@"..\..\..\example.txt", true);
+Run(@"..\..\..\example.txt", true, 1);
+Run(@"..\..\..\example2.txt", true, 2);
 Run(@"..\..\..\input.txt", false);
 
-void Run(string inputfile, bool isTest)
+void Run(string inputfile, bool isTest, int checkpart = 0)
 {
     Stopwatch stopwatch = Stopwatch.StartNew();
     long supposedanswer1 = 16;
-    long supposedanswer2 = 000;
+    long supposedanswer2 = 16;
 
     var S = File.ReadAllLines(inputfile).ToList();
     long answer1 = 0;
@@ -17,9 +19,14 @@ void Run(string inputfile, bool isTest)
     bool CanBePrinted(string instr, string barcode)
     {
         int icnt = 0;
+        var instrarr = instr.ToCharArray();
         foreach (char c in barcode)
         {
-            if (c != '?' && c != instr[icnt]) return false;
+            if (c != '?')
+            {
+                if (instrarr[icnt] == '?') instrarr[icnt] = c;
+                else if (c != instrarr[icnt]) return false;
+            }
             icnt++;
             if (icnt == instr.Length) icnt = 0;
         }
@@ -27,40 +34,27 @@ void Run(string inputfile, bool isTest)
     }
 
 
-    foreach (var s in S)
+    string GetInstruction(string barcode)
     {
-        var work = new string[] { "" }.ToList();
-        bool ready = false;
-        for (int size = 0; size < s.Length; size++)
+        for (int size = 1; size <= barcode.Length; size++)
         {
-            string color = s[size].ToString();
-            if (color == "?") color = "roygbv";
-
+            string instr = barcode[0..size];
             var newWork = new List<string>();
-            foreach (var w in work)
-            {
-                foreach (char c in color)
-                {
-                    string nw = w + c;
-                    if (CanBePrinted(nw, s))
-                    {
-                        ready = true; break;
-                    }
-                    newWork.Add(nw);
-                }
-                if (ready) break;
-            }
-            if (ready)
-            {
-                answer1 += size + 1;
-                break;
-            }
-            work = newWork;
+            if (CanBePrinted(instr, barcode)) return instr;
         }
+        return "";
     }
 
-    Aoc.w(1, answer1, supposedanswer1, isTest);
-    Aoc.w(2, answer2, supposedanswer2, isTest);
+    var sb = new StringBuilder();
+    foreach (var s in S)
+    {
+        answer1 += GetInstruction(s).Length;
+        sb.Append(s);
+    }
+    answer2 = GetInstruction(sb.ToString()).Length;
+
+    Aoc.w(1, answer1, supposedanswer1, checkpart == 1);
+    Aoc.w(2, answer2, supposedanswer2, checkpart == 2);
     Console.WriteLine("Duration: " + stopwatch.ElapsedMilliseconds.ToString() + " miliseconds.");
 }
 
