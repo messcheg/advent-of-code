@@ -33,7 +33,6 @@ void Run(string inputfile, bool isTest, int checkpart = 0)
         return true;
     }
 
-
     string GetInstruction(string barcode)
     {
         for (int size = 1; size <= barcode.Length; size++)
